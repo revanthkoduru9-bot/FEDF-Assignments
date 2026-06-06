@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResidencePass – Digital Domicile Certificate Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1f3d;
+    --gold: #c8a84b;
+    --gold-light: #e8c96a;
+    --cream: #f8f4ed;
+    --white: #ffffff;
+    --slate: #4a5568;
+    --green: #2d7d46;
+    --green-light: #e6f4ea;
+    --red: #c0392b;
+    --border: #e0d8c8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3rem;
+    height: 64px;
+    box-shadow: 0 2px 20px rgba(0,0,0,.3);
+  }
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold); font-size: 1.4rem; font-weight: 700;
+    letter-spacing: .5px;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,.8); text-decoration: none;
+    font-size: .9rem; font-weight: 500; letter-spacing: .3px;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold); color: var(--navy) !important;
+    padding: .45rem 1.2rem; border-radius: 4px; font-weight: 600 !important;
+  }
+  .nav-cta:hover { background: var(--gold-light) !important; color: var(--navy) !important; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    background: var(--navy);
+    display: flex; align-items: center;
+    padding: 80px 3rem 3rem;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -100px; right: -100px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(200,168,75,.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -150px; left: -80px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200,168,75,.07) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-inner {
+    max-width: 1200px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    position: relative; z-index: 1;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(200,168,75,.15); border: 1px solid rgba(200,168,75,.3);
+    color: var(--gold); padding: .4rem 1rem; border-radius: 100px;
+    font-size: .8rem; font-weight: 600; letter-spacing: .5px;
+    margin-bottom: 1.5rem;
+    animation: fadeUp .8s ease both;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 3.8rem); font-weight: 900;
+    color: var(--white); line-height: 1.1;
+    margin-bottom: 1.5rem;
+    animation: fadeUp .8s .1s ease both;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p {
+    color: rgba(255,255,255,.65); font-size: 1.05rem; line-height: 1.7;
+    margin-bottom: 2.5rem;
+    animation: fadeUp .8s .2s ease both;
+  }
+  .hero-buttons {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp .8s .3s ease both;
+  }
+  .btn-primary {
+    background: var(--gold); color: var(--navy);
+    padding: .85rem 2rem; border-radius: 6px;
+    font-weight: 700; font-size: 1rem; text-decoration: none;
+    border: none; cursor: pointer; transition: all .2s;
+    display: inline-flex; align-items: center; gap: .5rem;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,168,75,.3); }
+  .btn-outline {
+    background: transparent; color: var(--white);
+    padding: .85rem 2rem; border-radius: 6px;
+    font-weight: 600; font-size: 1rem; text-decoration: none;
+    border: 1px solid rgba(255,255,255,.3); cursor: pointer; transition: all .2s;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Stats card on hero */
+  .hero-card {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(200,168,75,.2);
+    border-radius: 16px; padding: 2.5rem;
+    backdrop-filter: blur(10px);
+    animation: fadeUp .8s .4s ease both;
+  }
+  .hero-card h3 {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold); font-size: 1.2rem; margin-bottom: 1.5rem;
+  }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .stat { text-align: center; }
+  .stat .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 700; color: var(--white);
+    display: block;
+  }
+  .stat .label { color: rgba(255,255,255,.5); font-size: .8rem; margin-top: .2rem; }
+  .divider-h { height: 1px; background: rgba(200,168,75,.2); margin: 1.5rem 0; }
+  .steps-mini { display: flex; flex-direction: column; gap: .75rem; }
+  .step-mini {
+    display: flex; align-items: center; gap: .75rem;
+    color: rgba(255,255,255,.7); font-size: .9rem;
+  }
+  .step-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(200,168,75,.2); border: 1px solid var(--gold);
+    color: var(--gold); font-size: .75rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 5rem 3rem; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .section-tag {
+    color: var(--gold); font-size: .8rem; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: .75rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 900;
+    color: var(--navy); line-height: 1.2;
+  }
+  .section-sub { color: var(--slate); font-size: 1rem; line-height: 1.7; margin-top: .75rem; max-width: 560px; }
+
+  /* ── PROBLEM ── */
+  .problem-section { background: var(--white); }
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; margin-top: 3rem; }
+  .problem-card {
+    background: #fff8f8; border: 1px solid #f5c6c6;
+    border-left: 4px solid var(--red);
+    border-radius: 8px; padding: 1.5rem;
+  }
+  .problem-card h4 { color: var(--red); font-size: 1rem; font-weight: 700; margin-bottom: .5rem; display: flex; align-items: center; gap: .5rem; }
+  .problem-card p { color: var(--slate); font-size: .9rem; line-height: 1.6; }
+
+  .solution-list { display: flex; flex-direction: column; gap: 1rem; }
+  .sol-item {
+    display: flex; gap: 1rem; align-items: flex-start;
+    background: var(--green-light); border: 1px solid #b7dfbe;
+    border-radius: 8px; padding: 1rem 1.2rem;
+  }
+  .sol-icon { color: var(--green); font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+  .sol-item h5 { color: var(--green); font-weight: 700; font-size: .95rem; }
+  .sol-item p { color: var(--slate); font-size: .85rem; margin-top: .2rem; }
+
+  /* ── HOW IT WORKS ── */
+  .how-section { background: var(--cream); }
+  .steps-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 3rem; position: relative; }
+  .steps-row::before {
+    content: '';
+    position: absolute; top: 30px; left: 10%; right: 10%; height: 2px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    z-index: 0;
+  }
+  .step-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.75rem 1.25rem;
+    text-align: center; position: relative; z-index: 1;
+    transition: transform .25s, box-shadow .25s;
+  }
+  .step-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(15,31,61,.1); }
+  .step-num {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--navy); color: var(--gold);
+    font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+  }
+  .step-card h4 { font-weight: 700; font-size: 1rem; margin-bottom: .5rem; }
+  .step-card p { color: var(--slate); font-size: .875rem; line-height: 1.6; }
+
+  /* ── APPLY FORM ── */
+  .apply-section { background: var(--navy); }
+  .apply-inner { display: grid; grid-template-columns: 1fr 1.4fr; gap: 4rem; align-items: start; }
+  .apply-info .section-title { color: var(--white); }
+  .apply-info .section-sub { color: rgba(255,255,255,.6); }
+  .apply-info ul { list-style: none; margin-top: 2rem; display: flex; flex-direction: column; gap: .9rem; }
+  .apply-info li { display: flex; gap: .75rem; align-items: flex-start; color: rgba(255,255,255,.75); font-size: .9rem; }
+  .check { color: var(--gold); font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+
+  .form-card {
+    background: var(--white); border-radius: 16px;
+    padding: 2.5rem; box-shadow: 0 24px 60px rgba(0,0,0,.3);
+  }
+  .form-card h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 1.75rem; color: var(--navy); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label { display: block; font-size: .85rem; font-weight: 600; color: var(--navy); margin-bottom: .4rem; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: .75rem 1rem;
+    border: 1.5px solid var(--border); border-radius: 6px;
+    font-family: 'DM Sans', sans-serif; font-size: .95rem; color: var(--navy);
+    background: var(--cream); transition: border-color .2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--gold); background: var(--white);
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .upload-box {
+    border: 2px dashed var(--border); border-radius: 6px;
+    padding: 1.5rem; text-align: center; cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .upload-box:hover { border-color: var(--gold); background: rgba(200,168,75,.04); }
+  .upload-box p { color: var(--slate); font-size: .875rem; }
+  .upload-box span { color: var(--gold); font-weight: 600; }
+  .submit-btn {
+    width: 100%; background: var(--navy); color: var(--white);
+    border: none; padding: 1rem; border-radius: 6px;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    transition: all .2s; margin-top: .5rem; display: flex; align-items: center; justify-content: center; gap: .5rem;
+  }
+  .submit-btn:hover { background: var(--gold); color: var(--navy); transform: translateY(-2px); }
+
+  /* ── TRACK STATUS ── */
+  .track-section { background: var(--white); }
+  .track-inner { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: center; }
+  .track-box {
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2.5rem;
+  }
+  .track-box h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 1.5rem; }
+  .track-input-row { display: flex; gap: .75rem; margin-bottom: 2rem; }
+  .track-input-row input {
+    flex: 1; padding: .75rem 1rem;
+    border: 1.5px solid var(--border); border-radius: 6px;
+    font-family: 'DM Sans', sans-serif; font-size: .95rem; outline: none;
+    transition: border-color .2s;
+  }
+  .track-input-row input:focus { border-color: var(--gold); }
+  .track-btn {
+    background: var(--navy); color: var(--white);
+    border: none; padding: .75rem 1.5rem; border-radius: 6px;
+    font-weight: 700; cursor: pointer; transition: all .2s; white-space: nowrap;
+  }
+  .track-btn:hover { background: var(--gold); color: var(--navy); }
+
+  .status-timeline { display: flex; flex-direction: column; gap: 0; }
+  .timeline-item { display: flex; gap: 1rem; position: relative; }
+  .timeline-item:not(:last-child) .timeline-line {
+    position: absolute; left: 11px; top: 24px; width: 2px; height: calc(100% + 8px);
+    background: var(--border);
+  }
+  .timeline-item.done .timeline-line { background: var(--green); }
+  .tl-dot {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid var(--border); background: var(--white);
+    display: flex; align-items: center; justify-content: center; margin-top: 2px;
+  }
+  .timeline-item.done .tl-dot { background: var(--green); border-color: var(--green); color: white; font-size: .7rem; }
+  .timeline-item.active .tl-dot { background: var(--gold); border-color: var(--gold); }
+  .tl-body { padding-bottom: 1.5rem; }
+  .tl-label { font-weight: 600; font-size: .9rem; }
+  .timeline-item.done .tl-label { color: var(--green); }
+  .timeline-item.active .tl-label { color: var(--navy); }
+  .timeline-item.pending .tl-label { color: #aaa; }
+  .tl-date { font-size: .78rem; color: var(--slate); margin-top: .15rem; }
+
+  /* ── FEATURES ── */
+  .features-section { background: var(--cream); }
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .feat-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 2rem;
+    transition: transform .25s, box-shadow .25s;
+  }
+  .feat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(15,31,61,.08); }
+  .feat-icon {
+    width: 48px; height: 48px; background: rgba(200,168,75,.1);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 1rem;
+  }
+  .feat-card h4 { font-weight: 700; font-size: 1rem; margin-bottom: .5rem; }
+  .feat-card p { color: var(--slate); font-size: .875rem; line-height: 1.6; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--navy); color: rgba(255,255,255,.6);
+    padding: 3rem; text-align: center; font-size: .875rem;
+  }
+  footer strong { color: var(--gold); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.6); z-index: 999;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white); border-radius: 16px;
+    padding: 2.5rem; max-width: 440px; width: 90%;
+    text-align: center; animation: fadeUp .35s ease;
+  }
+  .modal .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .modal h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: .75rem; }
+  .modal p { color: var(--slate); font-size: .95rem; line-height: 1.6; margin-bottom: 1.5rem; }
+  .modal-id { background: var(--cream); border: 1px solid var(--border); border-radius: 6px; padding: .75rem 1.25rem; font-weight: 700; font-size: 1.2rem; color: var(--navy); letter-spacing: 2px; margin-bottom: 1.5rem; }
+  .modal-close { background: var(--navy); color: white; border: none; padding: .75rem 2rem; border-radius: 6px; font-weight: 700; cursor: pointer; }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 3rem 1.5rem; }
+    .hero { padding: 80px 1.5rem 3rem; }
+    .hero-inner, .problem-grid, .steps-row, .apply-inner, .track-inner, .features-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .steps-row::before { display: none; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">🏛 ResidencePass</div>
+  <ul class="nav-links">
+    <li><a href="#problem">About</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#apply">Apply</a></li>
+    <li><a href="#track">Track Status</a></li>
+    <li><a href="#apply" class="nav-cta">Apply Now →</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">🇮🇳 e-Governance Platform</div>
+      <h1>Get Your <span>Domicile Certificate</span> — Without the Queue</h1>
+      <p>Apply, upload documents, and track your Residence Certificate entirely online. No office visits. No paperwork. Fast, transparent, and officially verified.</p>
+      <div class="hero-buttons">
+        <a href="#apply" class="btn-primary">📄 Apply Now</a>
+        <a href="#track" class="btn-outline">🔍 Track Application</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h3>Platform at a Glance</h3>
+      <div class="stat-grid">
+        <div class="stat"><span class="num">3K+</span><div class="label">Applications Processed</div></div>
+        <div class="stat"><span class="num">48h</span><div class="label">Average Turnaround</div></div>
+        <div class="stat"><span class="num">98%</span><div class="label">Citizen Satisfaction</div></div>
+        <div class="stat"><span class="num">0</span><div class="label">Office Visits Required</div></div>
+      </div>
+      <div class="divider-h"></div>
+      <div class="steps-mini">
+        <div class="step-mini"><div class="step-dot">1</div> Register & Fill Application</div>
+        <div class="step-mini"><div class="step-dot">2</div> Upload Address Proof Documents</div>
+        <div class="step-mini"><div class="step-dot">3</div> Admin Verification & Approval</div>
+        <div class="step-mini"><div class="step-dot">4</div> Download Digital Certificate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM & SOLUTION -->
+<section class="problem-section" id="problem">
+  <div class="container">
+    <div class="section-tag">The Problem We're Solving</div>
+    <h2 class="section-title">Traditional Systems Are Broken</h2>
+    <p class="section-sub">Citizens waste days visiting offices repeatedly. ResidencePass replaces this with a seamless digital workflow.</p>
+    <div class="problem-grid">
+      <div>
+        <div class="problem-card" style="margin-bottom:1rem">
+          <h4>⏳ Time-Consuming Visits</h4>
+          <p>Citizens are forced to visit government offices multiple times to submit forms, provide documents, and verify application status — losing work days in long queues.</p>
+        </div>
+        <div class="problem-card" style="margin-bottom:1rem">
+          <h4>📄 Paperwork & Errors</h4>
+          <p>Manual forms result in frequent data mismanagement, lost documents, and clerical errors that delay or reject valid applications.</p>
+        </div>
+        <div class="problem-card">
+          <h4>🔒 Lack of Transparency</h4>
+          <p>Applicants have no way to track their requests or receive timely updates, leading to uncertainty and frustration.</p>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family:'Playfair Display',serif; font-size:1.4rem; margin-bottom:1.25rem; color:var(--green)">✅ Our Solution</h3>
+        <div class="solution-list">
+          <div class="sol-item">
+            <div class="sol-icon">🌐</div>
+            <div><h5>Online Registration</h5><p>Citizens register and fill applications from home 24/7 — no queue, no waiting.</p></div>
+          </div>
+          <div class="sol-item">
+            <div class="sol-icon">📂</div>
+            <div><h5>Digital Document Upload</h5><p>Securely upload Aadhaar, utility bills, and address proof with instant acknowledgement.</p></div>
+          </div>
+          <div class="sol-item">
+            <div class="sol-icon">🔔</div>
+            <div><h5>Real-Time Status Tracking</h5><p>Track every stage — submitted, under review, approved — with SMS and email alerts.</p></div>
+          </div>
+          <div class="sol-item">
+            <div class="sol-icon">⚡</div>
+            <div><h5>Admin Dashboard</h5><p>Officers verify, approve, or reject with one click, dramatically cutting processing time.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="container">
+    <div class="section-tag">Process</div>
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">Four simple steps — from application to certified digital certificate.</p>
+    <div class="steps-row">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h4>Register Online</h4>
+        <p>Create your account with a valid mobile number and email. One-time setup for all future applications.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h4>Fill Application</h4>
+        <p>Enter your personal details, address history, and purpose of certificate in our guided digital form.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h4>Upload Documents</h4>
+        <p>Submit scanned copies of Aadhaar, rent agreement, or utility bills. Accepted formats: PDF, JPG, PNG.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <h4>Download Certificate</h4>
+        <p>Once approved, download your digitally signed Residence Certificate valid for government and legal use.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APPLY FORM -->
+<section class="apply-section" id="apply">
+  <div class="container">
+    <div class="apply-inner">
+      <div class="apply-info">
+        <div class="section-tag" style="color:var(--gold)">Apply Online</div>
+        <h2 class="section-title">Submit Your Application</h2>
+        <p class="section-sub" style="color:rgba(255,255,255,.6)">Fill the form once. Our team will verify your documents and issue the certificate within 48 hours.</p>
+        <ul>
+          <li><span class="check">✔</span> Aadhaar Card (mandatory)</li>
+          <li><span class="check">✔</span> Proof of Address (utility bill / rent agreement)</li>
+          <li><span class="check">✔</span> Passport-size photograph</li>
+          <li><span class="check">✔</span> Income / Caste certificate (if applicable)</li>
+          <li><span class="check">✔</span> Self-declaration affidavit</li>
+        </ul>
+      </div>
+      <div class="form-card">
+        <h3>New Application</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" placeholder="As per Aadhaar" id="f-name">
+          </div>
+          <div class="form-group">
+            <label>Date of Birth *</label>
+            <input type="date" id="f-dob">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Aadhaar Number *</label>
+            <input type="text" placeholder="XXXX XXXX XXXX" maxlength="14" id="f-aadhar">
+          </div>
+          <div class="form-group">
+            <label>Mobile Number *</label>
+            <input type="tel" placeholder="+91 XXXXX XXXXX" id="f-mobile">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Current Residential Address *</label>
+          <textarea placeholder="Door No, Street, Locality, City, District, State, PIN" id="f-address"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Purpose of Certificate</label>
+            <select id="f-purpose">
+              <option value="">Select purpose</option>
+              <option>Employment</option>
+              <option>Education / Admission</option>
+              <option>Government Scheme</option>
+              <option>Legal / Court</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Years at Current Address</label>
+            <select id="f-years">
+              <option value="">Select</option>
+              <option>Less than 1 year</option>
+              <option>1–3 years</option>
+              <option>3–5 years</option>
+              <option>5–10 years</option>
+              <option>More than 10 years</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Upload Documents (Aadhaar + Address Proof)</label>
+          <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+            <input type="file" id="fileInput" style="display:none" multiple accept=".pdf,.jpg,.jpeg,.png" onchange="handleFiles(this)">
+            <p>📎 <span>Click to upload</span> or drag & drop here</p>
+            <p style="margin-top:.25rem; color:#aaa; font-size:.8rem">PDF, JPG, PNG · Max 5MB per file</p>
+            <div id="file-list" style="margin-top:.5rem; font-size:.82rem; color:var(--green)"></div>
+          </div>
+        </div>
+        <button class="submit-btn" onclick="submitApp()">Submit Application →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRACK STATUS -->
+<section class="track-section" id="track">
+  <div class="container">
+    <div class="track-inner">
+      <div class="track-box">
+        <h3>Track Your Application</h3>
+        <div class="track-input-row">
+          <input type="text" placeholder="Enter Application ID (e.g. RP-2025-XXXX)" id="trackId">
+          <button class="track-btn" onclick="trackApp()">Track →</button>
+        </div>
+        <div class="status-timeline" id="timeline">
+          <div class="timeline-item done">
+            <div style="position:relative"><div class="tl-dot">✓</div><div class="timeline-line"></div></div>
+            <div class="tl-body"><div class="tl-label">Application Submitted</div><div class="tl-date">Awaiting demo — enter any ID to see status</div></div>
+          </div>
+          <div class="timeline-item pending">
+            <div style="position:relative"><div class="tl-dot"></div><div class="timeline-line"></div></div>
+            <div class="tl-body"><div class="tl-label">Document Verification</div><div class="tl-date">—</div></div>
+          </div>
+          <div class="timeline-item pending">
+            <div style="position:relative"><div class="tl-dot"></div><div class="timeline-line"></div></div>
+            <div class="tl-body"><div class="tl-label">Officer Review</div><div class="tl-date">—</div></div>
+          </div>
+          <div class="timeline-item pending">
+            <div style="position:relative"><div class="tl-dot"></div></div>
+            <div class="tl-body"><div class="tl-label">Certificate Issued</div><div class="tl-date">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-tag">Live Tracking</div>
+        <h2 class="section-title">Always Know Where Your Application Stands</h2>
+        <p class="section-sub">Every stage of processing is visible to you in real time. No more calling offices or visiting in person to ask for updates.</p>
+        <div style="margin-top:2rem; display:flex; flex-direction:column; gap:1rem">
+          <div style="display:flex; gap:1rem; align-items:center">
+            <div style="width:40px;height:40px;background:#e6f4ea;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem">📱</div>
+            <div><strong style="font-size:.95rem">SMS Alerts</strong><p style="color:var(--slate);font-size:.85rem">Get notified at every stage change on your registered mobile.</p></div>
+          </div>
+          <div style="display:flex; gap:1rem; align-items:center">
+            <div style="width:40px;height:40px;background:#e6f4ea;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem">📧</div>
+            <div><strong style="font-size:.95rem">Email Updates</strong><p style="color:var(--slate);font-size:.85rem">Detailed status emails with any feedback from the officer.</p></div>
+          </div>
+          <div style="display:flex; gap:1rem; align-items:center">
+            <div style="width:40px;height:40px;background:#e6f4ea;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem">📥</div>
+            <div><strong style="font-size:.95rem">Instant Download</strong><p style="color:var(--slate);font-size:.85rem">Once approved, download your digitally-signed PDF immediately.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="container">
+    <div class="section-tag">Platform Features</div>
+    <h2 class="section-title">Built for Transparency & Speed</h2>
+    <p class="section-sub">Every feature is designed to reduce manual effort and deliver reliable public service.</p>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">🔐</div>
+        <h4>Secure Authentication</h4>
+        <p>OTP-based login tied to Aadhaar for fraud-proof identity verification of every applicant.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📋</div>
+        <h4>Admin Dashboard</h4>
+        <p>Officers manage applications, view documents, approve or reject with structured notes — all in one interface.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📜</div>
+        <h4>Digitally Signed Certificates</h4>
+        <p>Issued certificates carry a digital signature and QR verification code for tamper-proof authenticity.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🌍</div>
+        <h4>Multi-Language Support</h4>
+        <p>Interface available in Telugu, Hindi, and English so no citizen is left behind due to a language barrier.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🗄️</div>
+        <h4>Secure Cloud Storage</h4>
+        <p>All uploaded documents are encrypted and stored securely, accessible only to authorised officials.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">♿</div>
+        <h4>Accessibility-First</h4>
+        <p>Screen reader friendly, high-contrast modes, and mobile optimised so every citizen can apply easily.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p style="font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--gold); margin-bottom:.5rem">🏛 ResidencePass</p>
+  <p>An e-Governance project | Team: <strong>Tarun (2520030526)</strong>, <strong>Revanth (2520030545)</strong>, <strong>Akshith (2520030041)</strong></p>
+  <p style="margin-top:.5rem">Guided by <strong>Dr. Sirisha Pothuri</strong> & faculty | Residence Certificate Application System</p>
+</footer>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="icon">🎉</div>
+    <h3>Application Submitted!</h3>
+    <p>Your application has been received. You will get an SMS & email update at each stage.</p>
+    <div class="modal-id" id="appId">RP-2025-0000</div>
+    <p style="font-size:.85rem; color:var(--slate); margin-bottom:1.5rem">Save this Application ID to track your status.</p>
+    <button class="modal-close" onclick="closeModal()">Done ✓</button>
+  </div>
+</div>
+
+<script>
+  // Handle file uploads
+  function handleFiles(input) {
+    const list = document.getElementById('file-list');
+    const names = Array.from(input.files).map(f => '✓ ' + f.name).join('<br>');
+    list.innerHTML = names;
+  }
+
+  // Submit application
+  function submitApp() {
+    const name = document.getElementById('f-name').value.trim();
+    const aadhar = document.getElementById('f-aadhar').value.trim();
+    const mobile = document.getElementById('f-mobile').value.trim();
+    const address = document.getElementById('f-address').value.trim();
+    if (!name || !aadhar || !mobile || !address) {
+      alert('Please fill all required fields (Name, Aadhaar, Mobile, Address).'); return;
+    }
+    const id = 'RP-2025-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('appId').textContent = id;
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  // Track application (demo)
+  function trackApp() {
+    const id = document.getElementById('trackId').value.trim();
+    if (!id) { alert('Please enter an Application ID.'); return; }
+    // Demo: randomise which stage we're at
+    const stages = ['submitted', 'docs', 'review', 'issued'];
+    const idx = Math.floor(Math.random() * stages.length) + 1;
+    const tl = document.getElementById('timeline');
+    const items = tl.querySelectorAll('.timeline-item');
+    const dates = ['Jun 01, 2025', 'Jun 02, 2025', 'Jun 03, 2025', 'Jun 04, 2025'];
+    items.forEach((item, i) => {
+      item.className = 'timeline-item';
+      const dot = item.querySelector('.tl-dot');
+      const label = item.querySelector('.tl-label');
+      const date = item.querySelector('.tl-date');
+      if (i < idx - 1) {
+        item.classList.add('done');
+        dot.textContent = '✓';
+        date.textContent = dates[i];
+      } else if (i === idx - 1) {
+        item.classList.add('active');
+        dot.textContent = '';
+        date.textContent = 'In progress...';
+      } else {
+        item.classList.add('pending');
+        dot.textContent = '';
+        date.textContent = 'Pending';
+      }
+    });
+  }
+
+  // Smooth reveal on scroll
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.style.animation = 'fadeUp .7s ease both'; } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.feat-card, .step-card, .problem-card, .sol-item').forEach(el => {
+    el.style.opacity = '0';
+    obs.observe(el);
+  });
+</script>
+</body>
+</html>
